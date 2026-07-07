@@ -7,6 +7,7 @@ import Modal from '$lib/components/Modal.svelte';
 import Button from '$lib/components/Button.svelte';
 import CircularProgress from '$lib/components/CircularProgress.svelte';
 import Toast from '$lib/components/Toast.svelte';
+	import FAB from '$lib/components/FAB.svelte';
 
 const getToday = () => new Date().toDateString();
 let showToast = $state(false);
@@ -14,6 +15,10 @@ let timer = $state();
 let show = $state(false);
 let content = $state("");
 let reqXp = $derived(10 * data.level ** 2);
+let autoMode = $state(false);
+let interval = $state(1);
+let running = $state(false);
+let counterInterval = null;
 
 async function triggerToast(msg) {
   if (showToast) {
@@ -22,6 +27,38 @@ async function triggerToast(msg) {
   }
   content = msg;
   showToast = true;
+}
+
+onMount(() => {
+  if(!browser) return;
+  running = localStorage.getItem("running") === "true";
+  if (running) {
+    startInterval();
+  }
+  })
+onDestroy(() => {
+  if(!browser) return;
+  if(counterInterval) {
+    clearInterval(counterInterval)
+  }
+  })
+function startInterval() {
+  counterInterval = setInterval(() => {
+    data.dailyCount++; 
+    data.count++;
+  }, interval * 1000);
+}
+
+function toggleTimer() {
+  running = !running;
+  if(browser) {
+  localStorage.setItem("running", running);
+  }
+  if(running) {startInterval();}
+   else {
+    clearInterval(counterInterval);
+    counterInterval = null;
+  }
 }
 
 function save() {
@@ -82,6 +119,7 @@ function textColor() {
 
 function tag() {
   const n = data.count;
+  if (n >= 1000000) return "japo";
   if (n >= 100_000) return "Master";
   if (n >= 50_000) return "Pro Mode";
   if (n >= 25_000) return "Rising";
@@ -197,6 +235,25 @@ function handleSave() {
       style="{textColor()} caret-color: currentColor;"
     >
 
-    <CircularProgress size="160" className="text-3xl {textColor()} mt-14" max={data.dailyGoal} value={data.dailyCount} ><span class="{textColor()}">{data.dailyCount}</span></CircularProgress>
+    <CircularProgress size="160" className="text-3xl {textColor()} mt-10" max={data.dailyGoal} value={data.dailyCount} ><span class="{textColor()}">{data.dailyCount}</span></CircularProgress>
+  <FAB variant="tonal" class="bottom-25 size-15 right-10" onclick={() => autoMode = !autoMode} >
+  <span class="material-symbols-outlined">
+autoplay
+</span>
+  </FAB>
+
+   {#if autoMode} 
+   <div class="m-2 bg-surface-container-high/60 mt-8 rounded-2xl p-2 flex justify-center flex-col gap-2 w-1/3">
+    <div class="flex mb-2 justify-center items-center gap-1"> <input class="p-2 rounded-2xl bg-surface-container-high w-1/2 z-999" max="20" min="0.1" bind:value={interval} placeholder="time" type="number">
+    <p>sec</p>
+    </div>
+     <Button class="m-auto" onclick={toggleTimer}><span class="material-symbols-outlined">
+{running ? "stop" : "play_arrow"}
+</span></Button>
+     </div>
+   {/if}
+  </div>
+
+  <div>
   </div>
 </div>
