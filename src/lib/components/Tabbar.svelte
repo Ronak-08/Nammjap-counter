@@ -1,18 +1,18 @@
 <script>
-import { page } from "$app/stores";
+import { page } from "$app/state";
+import { data } from "$lib/state.svelte.js";
 import Home from "~icons/material-symbols/home-outline";
 import HomeFilled from "~icons/material-symbols/home";
 import BarChart from "~icons/material-symbols/bar-chart";
 import ShoppingBag from "~icons/material-symbols/shopping-bag-outline";
 import ShoppingBagFilled from "~icons/material-symbols/shopping-bag";
 
-
-let path = $derived($page.url.pathname);
+let path = $derived(page.url.pathname);
 
 const links = [
   { label: 'Home', href: '/', icon: Home, activeIcon: HomeFilled },
-  { label: 'Stats', href: '/stats', icon: BarChart, activeIcon: BarChart},
-  { label: 'Shop', href: '/shop', icon: ShoppingBag, activeIcon: ShoppingBagFilled},
+  { label: 'Stats', href: '/stats', icon: BarChart, activeIcon: BarChart },
+  { label: 'Shop', href: '/shop', icon: ShoppingBag, activeIcon: ShoppingBagFilled },
 ];
 
 function isActive(href) {
@@ -43,13 +43,16 @@ function isActive(href) {
         "
       >
         <div class="
-          flex items-center justify-center rounded-full transition-colors duration-200
+          relative flex items-center justify-center rounded-full transition-colors duration-200
           w-15 h-8 md:w-14 md:h-8
           {active 
             ? 'bg-primary-container/80 text-on-primary-container' 
             : 'text-on-surface-variant hover:bg-on-surface/10'}
           ">
           <IconComponent class="text-xl" />
+          {#if link.href === '/' && data.auto.running}
+            <span class="absolute top-1 right-2.5 size-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          {/if}
         </div>
 
         <span class="

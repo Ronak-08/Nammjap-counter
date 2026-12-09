@@ -5,11 +5,12 @@ let {
   max = 0,
   stroke = 5,     
   className = "",
+  ringClass = "",
   children        
 } = $props();
 
-const radius = 50 - (stroke / 2); 
-const circumference = 2 * Math.PI * radius;
+let radius = $derived(50 - (stroke / 2));
+let circumference = $derived(2 * Math.PI * radius);
 let progressRatio = $derived(
   max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0
 );
@@ -17,17 +18,18 @@ let progressRatio = $derived(
 let dashOffset = $derived(circumference * (1 - progressRatio));
 
 let ringColor = $derived.by(() => {
-  if(value < max) {return "text-primary";}
+  if (ringClass) return ringClass;
+  if (value < max) return "text-primary";
   const diff = value - max;
-  const stage = Math.floor(diff / 1000)
+  const stage = Math.floor(diff / 1000);
   if (stage < 1) return "text-yellow-400"; 
   if (stage < 3) return "text-yellow-600";
   if (stage < 5) return "text-green-400";
   if (stage < 7) return "text-purple-500";
   if (stage < 9) return "text-purple-700";
 
-  return "text-black font-bold";
-})
+  return "text-amber-300 font-bold";
+});
 </script>
 
 <div 
@@ -52,7 +54,7 @@ let ringColor = $derived.by(() => {
     />
 
     <circle
-      class={`${ringColor} transition-[stroke-dashoffset] duration-400 ease-in-out`}
+      class={`${ringColor} transition-[stroke-dashoffset] duration-300 ease-out`}
       stroke="currentColor"
       stroke-width={stroke}
       stroke-linecap="round" 
